@@ -76,6 +76,7 @@ import { HomePage } from './components/home/HomePage';
 import { BuiThemerPage } from '@backstage/plugin-mui-to-bui';
 import { userSettingsTranslations } from './translations/userSettings';
 import { onemindTheme } from './themes/onemindTheme';
+import { SwaggerEditorPage } from './components/swagger/SwaggerEditorPage';
 
 const app = createApp({
   apis,
@@ -114,7 +115,7 @@ const routes = (
   <FlatRoutes>
     <Route path="/" element={<Navigate to="catalog" />} />
 
-    {/* TODO(rubenl): Move this to / once its more mature and components exist */}
+    {/* NOTE(rubenl): Move this to / once its more mature and components exist */}
 
     <FeatureFlagged with="customizable-home-page-preview">
       <Route path="/home" element={<HomepageCompositionRoot />}>
@@ -199,6 +200,7 @@ const routes = (
     </Route>
 
     <Route path="/api-docs" element={<ApiExplorerPage />} />
+    <Route path="/swagger-editor" element={<SwaggerEditorPage />} />
     <Route path="/search" element={<SearchPage />}>
       {searchPage}
     </Route>
