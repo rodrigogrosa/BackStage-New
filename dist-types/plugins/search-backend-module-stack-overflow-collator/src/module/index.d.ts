@@ -1,0 +1,1 @@
+export { searchStackOverflowCollatorModule } from './SearchStackOverflowCollatorModule';

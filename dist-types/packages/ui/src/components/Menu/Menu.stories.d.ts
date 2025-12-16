@@ -1,0 +1,30 @@
+import type { StoryObj } from '@storybook/react-vite';
+declare const meta: {
+    title: string;
+    component: (props: import("./types").MenuTriggerProps) => import("react/jsx-runtime").JSX.Element;
+    decorators: ((Story: import("storybook/internal/csf").PartialStoryFn<import("@storybook/react").ReactRenderer, {
+        children: import("react").ReactNode;
+        trigger?: import("@react-types/menu").MenuTriggerType | undefined;
+        isOpen?: boolean | undefined;
+        defaultOpen?: boolean | undefined;
+        onOpenChange?: ((isOpen: boolean) => void) | undefined;
+    }>) => import("react/jsx-runtime").JSX.Element)[];
+};
+export default meta;
+type Story = StoryObj<typeof meta>;
+export declare const Preview: Story;
+export declare const PreviewSubmenu: Story;
+export declare const PreviewIcons: Story;
+export declare const PreviewSections: Story;
+export declare const PreviewSeparators: Story;
+export declare const PreviewLinks: Story;
+export declare const Opened: Story;
+export declare const WithIcons: Story;
+export declare const WithSections: Story;
+export declare const WithSeparators: Story;
+export declare const WithColors: Story;
+export declare const WithLinks: Story;
+export declare const Submenu: Story;
+export declare const Virtualized: Story;
+export declare const VirtualizedMaxHeight: Story;
+export declare const WithScroll: Story;

@@ -1,0 +1,1 @@
+export { homeReactTranslationRef } from './translation';

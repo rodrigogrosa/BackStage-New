@@ -1,0 +1,1 @@
+export { MockTranslationApi } from './MockTranslationApi';

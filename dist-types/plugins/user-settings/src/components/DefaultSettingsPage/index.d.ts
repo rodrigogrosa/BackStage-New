@@ -1,0 +1,1 @@
+export { DefaultSettingsPage } from './DefaultSettingsPage';

@@ -1,0 +1,20 @@
+import type { StoryObj } from '@storybook/react-vite';
+declare const meta: {
+    title: string;
+    component: (props: import("./types").TabsProps) => import("react/jsx-runtime").JSX.Element | null;
+};
+export default meta;
+type Story = StoryObj<typeof meta>;
+export declare const Default: Story;
+export declare const WithTabPanels: Story;
+export declare const WithMockedURLTab2: Story;
+export declare const WithMockedURLTab3: Story;
+export declare const WithMockedURLNoMatch: Story;
+export declare const ExactMatchingDefault: Story;
+export declare const PrefixMatchingForNestedRoutes: Story;
+export declare const PrefixMatchingDeepNesting: Story;
+export declare const MixedMatchingStrategies: Story;
+export declare const PrefixMatchingEdgeCases: Story;
+export declare const PrefixMatchingWithSlash: Story;
+export declare const RootPathMatching: Story;
+export declare const AutoSelectionOfTabs: Story;

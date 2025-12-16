@@ -1,0 +1,11 @@
+export { coreExtensionData } from './coreExtensionData';
+export { createExtension } from './createExtension';
+export { type ExtensionDefinition, type ExtensionDefinitionAttachTo, type ExtensionDefinitionParameters, type CreateExtensionOptions, type OverridableExtensionDefinition, type ResolvedExtensionInput, type ResolvedExtensionInputs, } from './createExtension';
+export { createExtensionInput, type ExtensionInput, } from './createExtensionInput';
+export { createExtensionDataRef, type AnyExtensionDataRef, type ExtensionDataRef, type ExtensionDataRefToValue, type ExtensionDataValue, type ConfigurableExtensionDataRef, } from './createExtensionDataRef';
+export { createFrontendPlugin, type FrontendPlugin, type OverridableFrontendPlugin, type PluginOptions, type FrontendPluginInfo, type FrontendPluginInfoOptions, } from './createFrontendPlugin';
+export { createFrontendModule, type FrontendModule, type CreateFrontendModuleOptions, } from './createFrontendModule';
+export { createFrontendFeatureLoader, type FrontendFeatureLoader, type CreateFrontendFeatureLoaderOptions, } from './createFrontendFeatureLoader';
+export { type Extension, type ExtensionAttachTo, type ExtensionAttachToSpec, } from './resolveExtensionDefinition';
+export { type ExtensionDataContainer, type FeatureFlagConfig, type ExtensionFactoryMiddleware, type FrontendFeature, } from './types';
+export { type CreateExtensionBlueprintOptions, type ExtensionBlueprint, type ExtensionBlueprintParameters, type ExtensionBlueprintParams, type ExtensionBlueprintDefineParams, createExtensionBlueprint, createExtensionBlueprintParams, } from './createExtensionBlueprint';

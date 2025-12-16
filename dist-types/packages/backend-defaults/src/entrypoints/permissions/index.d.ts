@@ -1,0 +1,1 @@
+export { permissionsServiceFactory } from './permissionsServiceFactory';

@@ -1,0 +1,1 @@
+export { TemplatingExtensionsPage } from './TemplatingExtensionsPage';

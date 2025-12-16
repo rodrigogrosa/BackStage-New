@@ -1,0 +1,1 @@
+export { DefaultSwappableComponentsApi } from './DefaultSwappableComponentsApi';

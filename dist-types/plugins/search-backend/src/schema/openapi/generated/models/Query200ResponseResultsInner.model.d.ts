@@ -1,0 +1,19 @@
+import { Query200ResponseResultsInnerDocument } from '../models/Query200ResponseResultsInnerDocument.model';
+/**
+ * @public
+ */
+export interface Query200ResponseResultsInner {
+    /**
+     * The \"type\" of the given document.
+     */
+    type: string;
+    document: Query200ResponseResultsInnerDocument;
+    /**
+     * Optional result highlight. Useful for improving the search result display/experience.
+     */
+    highlight?: any;
+    /**
+     * Optional result rank, where 1 is the first/top result returned.  Useful for understanding search effectiveness in analytics.
+     */
+    rank?: number;
+}

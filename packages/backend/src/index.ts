@@ -33,7 +33,6 @@ const searchLoader = createBackendFeatureLoader({
     yield import('@backstage/plugin-search-backend');
     yield import('@backstage/plugin-search-backend-module-catalog');
     yield import('@backstage/plugin-search-backend-module-explore');
-    yield import('@backstage/plugin-search-backend-module-techdocs');
     if (config.has('search.elasticsearch')) {
       yield import('@backstage/plugin-search-backend-module-elasticsearch');
     }
@@ -66,11 +65,13 @@ backend.add(
 backend.add(
   import('@backstage/plugin-catalog-backend-module-backstage-openapi'),
 );
+backend.add(import('@backstage-community/plugin-explore-backend'));
 backend.add(searchLoader);
 backend.add(import('@backstage/plugin-techdocs-backend'));
 backend.add(import('@backstage/plugin-signals-backend'));
 backend.add(import('@backstage/plugin-notifications-backend'));
 backend.add(rootSystemMetadataServiceFactory);
+backend.add(import('./swaggerDocsModule'));
 
 backend.add(import('@backstage/plugin-events-backend-module-google-pubsub'));
 backend.add(import('@backstage/plugin-mcp-actions-backend'));

@@ -1,0 +1,1 @@
+export { eventsModuleGooglePubsubConsumingEventPublisher } from './module';

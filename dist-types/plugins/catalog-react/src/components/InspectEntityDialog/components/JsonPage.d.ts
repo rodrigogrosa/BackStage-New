@@ -1,0 +1,4 @@
+import { Entity } from '@backstage/catalog-model';
+export declare function JsonPage(props: {
+    entity: Entity;
+}): import("react/jsx-runtime").JSX.Element;

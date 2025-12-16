@@ -1,0 +1,20 @@
+/**
+ * @public
+ */
+export interface TemplateFilterSchema {
+    /**
+     * A type representing all allowed JSON object values.
+     */
+    input?: {
+        [key: string]: any;
+    };
+    arguments?: Array<{
+        [key: string]: any;
+    }>;
+    /**
+     * A type representing all allowed JSON object values.
+     */
+    output?: {
+        [key: string]: any;
+    };
+}

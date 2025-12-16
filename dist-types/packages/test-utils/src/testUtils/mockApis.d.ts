@@ -1,0 +1,3 @@
+import { MockErrorApi, MockFetchApi, MockStorageApi } from './apis';
+import { MockTranslationApi } from './apis/TranslationApi';
+export declare const mockApis: (import("@backstage/frontend-plugin-api").ApiFactory<import("@backstage/frontend-plugin-api").ErrorApi, MockErrorApi, {}> | import("@backstage/frontend-plugin-api").ApiFactory<import("@backstage/frontend-plugin-api").FetchApi, MockFetchApi, {}> | import("@backstage/frontend-plugin-api").ApiFactory<import("@backstage/frontend-plugin-api").StorageApi, MockStorageApi, {}> | import("@backstage/frontend-plugin-api").ApiFactory<import("@backstage/frontend-plugin-api").TranslationApi, MockTranslationApi, {}>)[];

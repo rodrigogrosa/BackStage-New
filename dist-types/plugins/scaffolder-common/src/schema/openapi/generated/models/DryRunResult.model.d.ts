@@ -1,0 +1,15 @@
+import { DryRunResultLogInner } from '../models/DryRunResultLogInner.model';
+import { SerializedFile } from '../models/SerializedFile.model';
+/**
+ * @public
+ */
+export interface DryRunResult {
+    log: Array<DryRunResultLogInner>;
+    directoryContents: Array<SerializedFile>;
+    /**
+     * A type representing all allowed JSON object values.
+     */
+    output: {
+        [key: string]: any;
+    };
+}

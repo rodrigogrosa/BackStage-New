@@ -1,0 +1,2 @@
+import { ExtensionDataContainer, ExtensionDataRef, ExtensionDataValue } from '@backstage/frontend-plugin-api';
+export declare function createExtensionDataContainer<UData extends ExtensionDataRef>(values: Iterable<UData extends ExtensionDataRef<infer IData, infer IId> ? ExtensionDataValue<IData, IId> : never>, contextName: string, declaredRefs?: ExtensionDataRef<any, any, any>[]): ExtensionDataContainer<UData>;

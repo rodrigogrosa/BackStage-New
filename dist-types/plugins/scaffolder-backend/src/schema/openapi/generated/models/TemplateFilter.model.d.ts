@@ -1,0 +1,11 @@
+import { ScaffolderUsageExample } from '../models/ScaffolderUsageExample.model';
+import { TemplateFilterSchema } from '../models/TemplateFilterSchema.model';
+/**
+ * The response shape for a single filter in the `listTemplatingExtensions` call to the `scaffolder-backend`
+ * @public
+ */
+export interface TemplateFilter {
+    description?: string;
+    schema?: TemplateFilterSchema;
+    examples?: Array<ScaffolderUsageExample>;
+}

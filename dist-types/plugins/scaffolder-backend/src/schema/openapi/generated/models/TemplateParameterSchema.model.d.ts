@@ -1,0 +1,11 @@
+import { TemplateParameterSchemaStepsInner } from '../models/TemplateParameterSchemaStepsInner.model';
+/**
+ * The shape of each entry of parameters which gets rendered as a separate step in the wizard input
+ * @public
+ */
+export interface TemplateParameterSchema {
+    [key: string]: any;
+    title: string;
+    description?: string;
+    steps: Array<TemplateParameterSchemaStepsInner>;
+}

@@ -1,17 +1,29 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  FormControlLabel,
   Grid,
   InputAdornment,
+  InputLabel,
   makeStyles,
+  MenuItem,
   Paper,
+  Radio,
+  RadioGroup,
+  Select,
   TextField,
   Typography,
 } from '@material-ui/core';
 import RefreshIcon from '@material-ui/icons/Refresh';
 import CloudDownloadIcon from '@material-ui/icons/CloudDownload';
 import SaveAltIcon from '@material-ui/icons/SaveAlt';
+import MenuBookIcon from '@material-ui/icons/MenuBook';
 import { Alert } from '@material-ui/lab';
 import {
   Content,
@@ -19,6 +31,7 @@ import {
   Page,
   SupportButton,
 } from '@backstage/core-components';
+import { discoveryApiRef, fetchApiRef, useApi } from '@backstage/core-plugin-api';
 import { assertError } from '@backstage/errors';
 import Editor from '@monaco-editor/react';
 import SwaggerUI from 'swagger-ui-react';
@@ -85,9 +98,46 @@ const useStyles = makeStyles(theme => ({
   helperText: {
     margin: theme.spacing(0, 2, 2),
   },
+  emptyPreview: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    padding: theme.spacing(3),
+    textAlign: 'center',
+    color: theme.palette.text.secondary,
+  },
+  modalField: {
+    marginBottom: theme.spacing(2),
+  },
+  modalSection: {
+    marginBottom: theme.spacing(3),
+  },
+  modalRadioGroup: {
+    marginBottom: theme.spacing(1),
+  },
 }));
 
-type SwaggerSpec = string | Record<string, unknown>;
+type SwaggerSpec = Record<string, unknown> | null;
+
+type ExistingDocument = {
+  slug: string;
+  title: string;
+  owner: string;
+  system?: string;
+  description?: string;
+  lifecycle?: string;
+};
+
+type FormState = {
+  title: string;
+  owner: string;
+  system: string;
+  description: string;
+  lifecycle: string;
+  slug: string;
+  selectedSlug: string;
+};
 
 const defaultSpec = `openapi: 3.0.0
 info:
@@ -120,15 +170,26 @@ const getParsedSpec = (rawSpec: string): SwaggerSpec => {
     if (parsed && typeof parsed === 'object') {
       return parsed as Record<string, unknown>;
     }
-    return rawSpec;
+    return null;
   } catch (error) {
     assertError(error);
-    return rawSpec;
+    return null;
   }
 };
 
+const slugify = (value: string) =>
+  value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+
 export const SwaggerEditorPage = () => {
   const classes = useStyles();
+  const fetchApi = useApi(fetchApiRef);
+  const discoveryApi = useApi(discoveryApiRef);
   const [editorValue, setEditorValue] = useState(defaultSpec);
   const [previewSpec, setPreviewSpec] = useState<SwaggerSpec>(() =>
     getParsedSpec(defaultSpec),
@@ -137,23 +198,67 @@ export const SwaggerEditorPage = () => {
   const [remoteUrl, setRemoteUrl] = useState('');
   const [remoteError, setRemoteError] = useState<string | null>(null);
   const [isLoadingRemote, setIsLoadingRemote] = useState(false);
+  const [documents, setDocuments] = useState<ExistingDocument[]>([]);
+  const [isLoadingDocs, setIsLoadingDocs] = useState(false);
+  const [saveMode, setSaveMode] = useState<'create' | 'update'>('create');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [formState, setFormState] = useState<FormState>({
+    title: '',
+    owner: '',
+    system: '',
+    description: '',
+    lifecycle: 'experimental',
+    slug: '',
+    selectedSlug: '',
+  });
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     try {
       const parsed = YAML.load(editorValue);
       if (parsed && typeof parsed === 'object') {
         setPreviewSpec(parsed as Record<string, unknown>);
+        setParseError(null);
       } else {
-        setPreviewSpec(editorValue);
+        setPreviewSpec(null);
+        setParseError(
+          'O conteúdo fornecido não parece ser uma especificação OpenAPI válida.',
+        );
       }
-      setParseError(null);
     } catch (error) {
-      setPreviewSpec(editorValue);
+      setPreviewSpec(null);
       setParseError(
         error instanceof Error ? error.message : 'Erro ao interpretar o YAML.',
       );
     }
   }, [editorValue]);
+
+  const fetchDocuments = useCallback(async () => {
+    setIsLoadingDocs(true);
+    try {
+      const baseUrl = await discoveryApi.getBaseUrl('app');
+      const response = await fetchApi.fetch(`${baseUrl}/swagger-docs`);
+      if (!response.ok) {
+        throw new Error(`Falha ao buscar documentos: HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      setDocuments(data.documents ?? []);
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível carregar os documentos existentes.',
+      );
+    } finally {
+      setIsLoadingDocs(false);
+    }
+  }, [discoveryApi, fetchApi]);
+
+  useEffect(() => {
+    fetchDocuments();
+  }, [fetchDocuments]);
 
   const handleReset = useCallback(() => {
     setEditorValue(defaultSpec);
@@ -200,14 +305,152 @@ export const SwaggerEditorPage = () => {
     }
   }, [remoteUrl]);
 
+  const openSaveDialog = useCallback(
+    (mode: 'create' | 'update') => {
+      setSaveMode(mode);
+      setSaveError(null);
+      setDialogOpen(true);
+      if (mode === 'create') {
+        setFormState({
+          title: '',
+          owner: '',
+          system: '',
+          description: '',
+          lifecycle: 'experimental',
+          slug: '',
+          selectedSlug: '',
+        });
+      } else {
+        const first = documents[0];
+        setFormState({
+          title: first?.title ?? '',
+          owner: first?.owner ?? '',
+          system: first?.system ?? '',
+          description: first?.description ?? '',
+          lifecycle: first?.lifecycle ?? 'experimental',
+          slug: first?.slug ?? '',
+          selectedSlug: first?.slug ?? '',
+        });
+      }
+    },
+    [documents],
+  );
+
+  const closeDialog = useCallback(() => {
+    setDialogOpen(false);
+  }, []);
+
+  const handleFormChange = useCallback(
+    (field: keyof FormState, value: string) => {
+      setFormState(prev => {
+        if (field === 'title' && saveMode === 'create') {
+          const autogenerated = slugify(value) || prev.slug;
+          return { ...prev, title: value, slug: autogenerated };
+        }
+        if (field === 'slug') {
+          return { ...prev, slug: slugify(value) };
+        }
+        return { ...prev, [field]: value };
+      });
+    },
+    [saveMode],
+  );
+
+  const handleSelectExisting = useCallback(
+    (slug: string) => {
+      const doc = documents.find(item => item.slug === slug);
+      setFormState(prev => ({
+        ...prev,
+        selectedSlug: slug,
+        title: doc?.title ?? prev.title,
+        owner: doc?.owner ?? prev.owner,
+        system: doc?.system ?? prev.system,
+        description: doc?.description ?? prev.description,
+        lifecycle: doc?.lifecycle ?? prev.lifecycle,
+      }));
+    },
+    [documents],
+  );
+
+  const canSubmit = useMemo(() => {
+    if (saveMode === 'create') {
+      return (
+        Boolean(formState.title.trim()) &&
+        Boolean(formState.owner.trim()) &&
+        Boolean(formState.slug.trim())
+      );
+    }
+    return (
+      Boolean(formState.selectedSlug) &&
+      Boolean(formState.title.trim()) &&
+      Boolean(formState.owner.trim())
+    );
+  }, [formState, saveMode]);
+
+  const handleSaveToTechDocs = useCallback(async () => {
+    if (!canSubmit) {
+      return;
+    }
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      const payload = {
+        mode: saveMode,
+        spec: editorValue,
+        metadata: {
+          title: formState.title.trim(),
+          owner: formState.owner.trim(),
+          system: formState.system.trim() || undefined,
+          description: formState.description.trim() || undefined,
+          lifecycle: formState.lifecycle.trim() || 'experimental',
+          slug:
+            saveMode === 'create'
+              ? formState.slug.trim()
+              : formState.selectedSlug,
+        },
+      };
+
+      const baseUrl = await discoveryApi.getBaseUrl('app');
+      const response = await fetchApi.fetch(`${baseUrl}/swagger-docs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const errorPayload = await response.json().catch(() => undefined);
+        throw new Error(errorPayload?.error ?? 'Falha ao salvar o documento.');
+      }
+
+      const data = await response.json();
+      setSaveSuccess(
+        `Documento "${data.document?.title ?? formState.title}" salvo com sucesso.`,
+      );
+      closeDialog();
+      fetchDocuments();
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar o Swagger no TechDocs.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }, [canSubmit, closeDialog, discoveryApi, editorValue, fetchApi, fetchDocuments, formState, saveMode]);
+
+  const documentsAvailable = documents.length > 0;
+
   return (
-    <Page themeId="tool">
+    <>
+      <Page themeId="tool">
       <Content>
         <ContentHeader title="Swagger Editor">
           <SupportButton>
             Utilize este editor para prototipar ou revisar especificações OpenAPI
-            diretamente no OneMind. Os arquivos não são salvos automaticamente;
-            use a importação por URL ou faça o download do YAML quando finalizar.
+            diretamente no OneMind. Ao finalizar, salve o conteúdo como YAML,
+            importe uma URL ou publique em TechDocs para disponibilizar o
+            documento para toda a organização.
           </SupportButton>
         </ContentHeader>
 
@@ -256,11 +499,25 @@ export const SwaggerEditorPage = () => {
                 >
                   Restaurar exemplo
                 </Button>
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  startIcon={<MenuBookIcon />}
+                  onClick={() => openSaveDialog('create')}
+                >
+                  Salvar no TechDocs
+                </Button>
               </div>
             </Grid>
           </Grid>
           <div className={classes.alertStack}>
             {remoteError && <Alert severity="error">{remoteError}</Alert>}
+            {saveError && <Alert severity="error">{saveError}</Alert>}
+            {saveSuccess && (
+              <Alert severity="success" onClose={() => setSaveSuccess(null)}>
+                {saveSuccess}
+              </Alert>
+            )}
           </div>
         </div>
 
@@ -308,11 +565,20 @@ export const SwaggerEditorPage = () => {
                   </Typography>
                 )}
                 <div className={classes.swaggerContainer}>
-                  <SwaggerUI
-                    spec={previewSpec}
-                    docExpansion="list"
-                    defaultModelsExpandDepth={1}
-                  />
+                  {previewSpec ? (
+                    <SwaggerUI
+                      spec={previewSpec}
+                      docExpansion="list"
+                      defaultModelsExpandDepth={1}
+                    />
+                  ) : (
+                    <div className={classes.emptyPreview}>
+                      <Typography variant="body2">
+                        Forneça um conteúdo YAML OpenAPI válido para gerar a
+                        pré-visualização.
+                      </Typography>
+                    </div>
+                  )}
                 </div>
               </Paper>
             </Grid>
@@ -320,5 +586,126 @@ export const SwaggerEditorPage = () => {
         </div>
       </Content>
     </Page>
+
+    <Dialog open={dialogOpen} onClose={closeDialog} fullWidth maxWidth="sm">
+      <DialogTitle>Salvar no TechDocs</DialogTitle>
+      <DialogContent>
+        <div className={classes.modalSection}>
+          <Typography variant="subtitle2" className={classes.modalRadioGroup}>
+            Destino do documento
+          </Typography>
+          <RadioGroup
+            row
+            value={saveMode}
+            onChange={event => openSaveDialog(event.target.value as 'create' | 'update')}
+          >
+            <FormControlLabel
+              value="create"
+              control={<Radio color="primary" />}
+              label="Criar novo"
+            />
+            <FormControlLabel
+              value="update"
+              control={<Radio color="primary" />}
+              label="Atualizar existente"
+              disabled={!documentsAvailable}
+            />
+          </RadioGroup>
+          {saveMode === 'update' && !documentsAvailable && (
+            <Alert severity="info">
+              Nenhum documento cadastrado ainda. Crie um novo para começar.
+            </Alert>
+          )}
+          {saveMode === 'update' && documentsAvailable && (
+            <FormControl fullWidth className={classes.modalField}>
+              <InputLabel id="swagger-document-select-label">
+                Documento existente
+              </InputLabel>
+              <Select
+                labelId="swagger-document-select-label"
+                value={formState.selectedSlug}
+                onChange={event => handleSelectExisting(event.target.value as string)}
+              >
+                {documents.map(doc => (
+                  <MenuItem value={doc.slug} key={doc.slug}>
+                    {doc.title} ({doc.slug})
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
+        </div>
+
+        <TextField
+          label="Título"
+          required
+          fullWidth
+          className={classes.modalField}
+          value={formState.title}
+          onChange={event => handleFormChange('title', event.target.value)}
+        />
+        <TextField
+          label="Owner"
+          required
+          fullWidth
+          className={classes.modalField}
+          value={formState.owner}
+          onChange={event => handleFormChange('owner', event.target.value)}
+          helperText="Informe o grupo ou squad responsável."
+        />
+        <TextField
+          label="Sistema"
+          fullWidth
+          className={classes.modalField}
+          value={formState.system}
+          onChange={event => handleFormChange('system', event.target.value)}
+        />
+        <TextField
+          label="Ciclo de vida"
+          fullWidth
+          className={classes.modalField}
+          value={formState.lifecycle}
+          onChange={event => handleFormChange('lifecycle', event.target.value)}
+          helperText="Ex.: experimental, production, deprecated"
+        />
+        {saveMode === 'create' && (
+          <TextField
+            label="Pasta (slug)"
+            required
+            fullWidth
+            className={classes.modalField}
+            value={formState.slug}
+            onChange={event => handleFormChange('slug', event.target.value)}
+            helperText="Os arquivos serão salvos em documents/<slug>."
+          />
+        )}
+        <TextField
+          label="Descrição"
+          fullWidth
+          multiline
+          minRows={3}
+          className={classes.modalField}
+          value={formState.description}
+          onChange={event => handleFormChange('description', event.target.value)}
+        />
+        <Typography variant="body2" color="textSecondary">
+          {isLoadingDocs
+            ? 'Carregando documentos existentes...'
+            : 'O conteúdo do editor será versionado dentro do diretório selecionado.'}
+        </Typography>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={closeDialog}>Cancelar</Button>
+        <Button
+          color="primary"
+          variant="contained"
+          onClick={handleSaveToTechDocs}
+          disabled={!canSubmit || isSaving || (saveMode === 'update' && !documentsAvailable)}
+        >
+          {isSaving ? 'Salvando...' : 'Salvar'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+    </>
   );
 };

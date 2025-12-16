@@ -1,0 +1,1 @@
+export { EntityTabs } from './EntityTabs';

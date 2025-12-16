@@ -1,0 +1,1 @@
+export { DefaultTemplateOutputs } from './DefaultTemplateOutputs';

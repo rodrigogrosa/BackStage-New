@@ -1,0 +1,1 @@
+export { BuiThemerPage } from './BuiThemerPage';

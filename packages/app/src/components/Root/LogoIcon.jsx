@@ -29,7 +29,10 @@ const useStyles = makeStyles({
   },
 });
 
-const LogoIcon = ({ className } = {}) => {
+/**
+ * @param {{ className?: string }} [props]
+ */
+const LogoIcon = ({ className } = /** @type {{ className?: string }} */ ({})) => {
   const classes = useStyles();
 
   return <LogoMark className={clsx(classes.icon, className)} />;

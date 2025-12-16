@@ -1,0 +1,1 @@
+export { NotificationsEmailProcessor } from './NotificationsEmailProcessor';

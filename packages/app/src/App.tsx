@@ -77,6 +77,7 @@ import { BuiThemerPage } from '@backstage/plugin-mui-to-bui';
 import { userSettingsTranslations } from './translations/userSettings';
 import { onemindTheme } from './themes/onemindTheme';
 import { SwaggerEditorPage } from './components/swagger/SwaggerEditorPage';
+import { ExplorePage } from '@backstage-community/plugin-explore';
 
 const app = createApp({
   apis,
@@ -201,6 +202,7 @@ const routes = (
 
     <Route path="/api-docs" element={<ApiExplorerPage />} />
     <Route path="/swagger-editor" element={<SwaggerEditorPage />} />
+    <Route path="/explore" element={<ExplorePage />} />
     <Route path="/search" element={<SearchPage />}>
       {searchPage}
     </Route>

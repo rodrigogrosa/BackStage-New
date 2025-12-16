@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React from 'react';
 import { makeStyles } from '@material-ui/core/styles';
 import clsx from 'clsx';
 
@@ -45,10 +44,10 @@ export const LogoMark = ({ className }: LogoMarkProps) => {
   return (
     <svg
       viewBox="0 0 220 160"
-      role="img"
       aria-label="Símbolo Claro OneMind"
       className={clsx(classes.svg, className)}
     >
+      <title>Símbolo Claro OneMind</title>
       <path className={classes.cloud} d={cloudPath} />
       <circle className={classes.bubble} cx={150} cy={110} r={30} />
       <circle className={classes.dot} cx={170} cy={110} r={12} />

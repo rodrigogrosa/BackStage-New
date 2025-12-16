@@ -1,0 +1,34 @@
+import { AddLocationRequest, AddLocationResponse, CatalogApi, CatalogRequestOptions, GetEntitiesByRefsRequest, GetEntitiesByRefsResponse, GetEntitiesRequest, GetEntitiesResponse, GetEntityAncestorsRequest, GetEntityAncestorsResponse, GetEntityFacetsRequest, GetEntityFacetsResponse, GetLocationsResponse, Location, QueryEntitiesRequest, QueryEntitiesResponse, StreamEntitiesRequest, ValidateEntityResponse } from '@backstage/catalog-client';
+import { CompoundEntityRef, Entity } from '@backstage/catalog-model';
+import { AnalyzeLocationRequest, AnalyzeLocationResponse } from '@backstage/plugin-catalog-common';
+import { CatalogService, CatalogServiceRequestOptions } from '@backstage/plugin-catalog-node';
+/**
+ * A mock friendly version of `CatalogService` /
+ * {@link @backstage/catalog-client#CatalogApi | CatalogApi}.
+ *
+ * @public
+ * @remarks
+ *
+ * This interface supports both API types at the same time, and has an optional
+ * second argument to simplify testing since the mock implementation does not
+ * care about credentials.
+ */
+export interface CatalogServiceMock extends CatalogService, CatalogApi {
+    getEntities(request?: GetEntitiesRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<GetEntitiesResponse>;
+    getEntitiesByRefs(request: GetEntitiesByRefsRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<GetEntitiesByRefsResponse>;
+    queryEntities(request?: QueryEntitiesRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<QueryEntitiesResponse>;
+    getEntityAncestors(request: GetEntityAncestorsRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<GetEntityAncestorsResponse>;
+    getEntityByRef(entityRef: string | CompoundEntityRef, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<Entity | undefined>;
+    removeEntityByUid(uid: string, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<void>;
+    refreshEntity(entityRef: string, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<void>;
+    getEntityFacets(request: GetEntityFacetsRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<GetEntityFacetsResponse>;
+    getLocations(request?: {}, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<GetLocationsResponse>;
+    getLocationById(id: string, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<Location | undefined>;
+    getLocationByRef(locationRef: string, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<Location | undefined>;
+    addLocation(location: AddLocationRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<AddLocationResponse>;
+    removeLocationById(id: string, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<void>;
+    getLocationByEntity(entityRef: string | CompoundEntityRef, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<Location | undefined>;
+    validateEntity(entity: Entity, locationRef: string, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<ValidateEntityResponse>;
+    analyzeLocation(location: AnalyzeLocationRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): Promise<AnalyzeLocationResponse>;
+    streamEntities(request?: StreamEntitiesRequest, options?: CatalogServiceRequestOptions | CatalogRequestOptions): AsyncIterable<Entity[]>;
+}

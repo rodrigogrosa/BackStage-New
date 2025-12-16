@@ -50,6 +50,7 @@ import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
 import UpdateIcon from '@material-ui/icons/Update';
 import CategoryIcon from '@material-ui/icons/Category';
 import CodeIcon from '@material-ui/icons/Code';
+import ExploreIcon from '@material-ui/icons/Explore';
 
 const useSidebarLogoStyles = makeStyles({
   root: {
@@ -178,6 +179,7 @@ export const Root = ({ children }: PropsWithChildren<{}>) => (
           to="docs"
           text="Documentação"
         />
+        <SidebarItem icon={ExploreIcon} to="explore" text="Explorar" />
         <SidebarItem icon={CodeIcon} to="swagger-editor" text="Swagger Editor" />
         <SidebarItem icon={CreateComponentIcon} to="create" text="Criar..." />
         {/* End global nav */}

@@ -1,0 +1,16 @@
+import { RemoteInfo } from '../models/RemoteInfo.model';
+/**
+ * Definition of a frontend plugin Module Federation remote served by the backend
+ * @public
+ */
+export interface Remote {
+    /**
+     * Name of the package exposed through this Module Federation remote
+     */
+    packageName: string;
+    remoteInfo: RemoteInfo;
+    /**
+     * Names of modules exposed by this module federation remote
+     */
+    exposedModules: Array<string>;
+}

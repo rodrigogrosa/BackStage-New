@@ -1,0 +1,15 @@
+import { File } from '@google-cloud/storage';
+import { Writable } from 'stream';
+import { LoggerService } from '@backstage/backend-plugin-api';
+/**
+ * Writable stream to handle object copy/move operations. This implementation
+ * ensures we don't read in files from GCS faster than GCS can copy/move them.
+ */
+export declare class MigrateWriteStream extends Writable {
+    protected logger: LoggerService;
+    protected removeOriginal: boolean;
+    protected maxConcurrency: number;
+    protected inFlight: number;
+    constructor(logger: LoggerService, removeOriginal: boolean, concurrency: number);
+    _write(file: File, _encoding: BufferEncoding, next: Function): void;
+}

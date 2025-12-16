@@ -1,0 +1,31 @@
+import { ComponentType, PropsWithChildren } from 'react';
+import { IconComponent, BackstagePlugin } from '@backstage/core-plugin-api';
+import { AppComponents, AppOptions, BackstageApp } from './types';
+export declare class AppManager implements BackstageApp {
+    #private;
+    private apiHolder?;
+    private configApi?;
+    private readonly apis;
+    private readonly icons;
+    private readonly plugins;
+    private readonly featureFlags;
+    private readonly components;
+    private readonly themes;
+    private readonly configLoader?;
+    private readonly defaultApis;
+    private readonly bindRoutes;
+    private readonly appLanguageApi;
+    private readonly translationResources;
+    private readonly appIdentityProxy;
+    private readonly apiFactoryRegistry;
+    constructor(options: AppOptions);
+    getPlugins(): BackstagePlugin[];
+    getSystemIcon(key: string): IconComponent | undefined;
+    getSystemIcons(): Record<string, IconComponent>;
+    getComponents(): AppComponents;
+    createRoot(element: JSX.Element): ComponentType<PropsWithChildren<{}>>;
+    getProvider(): ComponentType<PropsWithChildren<{}>>;
+    getRouter(): ComponentType<PropsWithChildren<{}>>;
+    private getApiHolder;
+    private verifyPlugins;
+}

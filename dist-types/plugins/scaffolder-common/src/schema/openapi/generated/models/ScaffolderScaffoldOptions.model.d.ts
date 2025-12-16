@@ -1,0 +1,13 @@
+/**
+ * The input options to the `scaffold` method of the `ScaffolderClient`.
+ * @public
+ */
+export interface ScaffolderScaffoldOptions {
+    templateRef: string;
+    values: {
+        [key: string]: any;
+    };
+    secrets?: {
+        [key: string]: string;
+    };
+}

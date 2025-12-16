@@ -1,0 +1,76 @@
+import type { Entity } from '@backstage/catalog-model';
+import { LoggerService, UrlReaderService } from '@backstage/backend-plugin-api';
+/**
+ * A unique identifier of the tree blob, usually the commit SHA or etag from the target.
+ * @public
+ */
+export type ETag = string;
+/**
+ * Options for building preparers
+ * @public
+ */
+export type PreparerConfig = {
+    logger: LoggerService;
+    reader: UrlReaderService;
+};
+/**
+ * Options for configuring the content preparation process.
+ * @public
+ */
+export type PreparerOptions = {
+    /**
+     * An instance of the logger
+     */
+    logger?: LoggerService;
+    /**
+     * see {@link ETag}
+     */
+    etag?: ETag;
+};
+/**
+ * Result of the preparation step.
+ * @public
+ */
+export type PreparerResponse = {
+    /**
+     * The path to directory where the tree is downloaded.
+     */
+    preparedDir: string;
+    /**
+     * see {@link ETag}
+     */
+    etag: ETag;
+};
+/**
+ * Definition of a TechDocs preparer
+ * @public
+ */
+export type PreparerBase = {
+    /**
+     * Given an Entity definition from the Software Catalog, go and prepare a directory
+     * with contents from the location in temporary storage and return the path.
+     *
+     * @param entity - The entity from the Software Catalog
+     * @param options - If etag is provided, it will be used to check if the target has
+     *        updated since the last build.
+     * @throws `NotModifiedError` when the prepared directory has not been changed since the last build.
+     */
+    prepare(entity: Entity, options?: PreparerOptions): Promise<PreparerResponse>;
+    /**
+     * Indicates whether the prepared directory should be cleaned after generation.
+     */
+    shouldCleanPreparedDirectory(): boolean;
+};
+/**
+ * Definition for a TechDocs preparer builder
+ * @public
+ */
+export type PreparerBuilder = {
+    register(protocol: RemoteProtocol, preparer: PreparerBase): void;
+    get(entity: Entity): PreparerBase;
+};
+/**
+ * Location where documentation files are stored
+ * @public
+ */
+export type RemoteProtocol = 'url' | 'dir';

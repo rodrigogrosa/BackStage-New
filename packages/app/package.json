@@ -35,6 +35,7 @@
     ]
   },
   "dependencies": {
+    "@backstage-community/plugin-explore": "^0.9.0",
     "@backstage/app-defaults": "workspace:^",
     "@backstage/catalog-model": "workspace:^",
     "@backstage/cli": "workspace:^",

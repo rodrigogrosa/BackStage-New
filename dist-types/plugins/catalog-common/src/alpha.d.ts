@@ -1,0 +1,2 @@
+export { RESOURCE_TYPE_CATALOG_ENTITY, catalogEntityReadPermission, catalogEntityCreatePermission, catalogEntityDeletePermission, catalogEntityRefreshPermission, catalogEntityValidatePermission, catalogLocationReadPermission, catalogLocationCreatePermission, catalogLocationDeletePermission, catalogLocationAnalyzePermission, catalogPermissions, } from './permissions';
+export type { CatalogEntityPermission } from './permissions';

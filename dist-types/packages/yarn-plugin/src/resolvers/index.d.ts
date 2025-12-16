@@ -1,0 +1,1 @@
+export { BackstageNpmResolver } from './BackstageNpmResolver';

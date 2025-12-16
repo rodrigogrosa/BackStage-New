@@ -1,0 +1,2 @@
+export { type TranslationMessages, type TranslationMessagesOptions, createTranslationMessages, type TranslationResource, type TranslationResourceOptions, createTranslationResource, type TranslationRef, type TranslationRefOptions, createTranslationRef, useTranslationRef, } from '@backstage/frontend-plugin-api';
+export { appLanguageApiRef, type AppLanguageApi, translationApiRef, type TranslationApi, type TranslationFunction, type TranslationSnapshot, } from '@backstage/frontend-plugin-api';

@@ -79,6 +79,21 @@ proxy:
 organization:
   name: My Company
 
+explore:
+  tools:
+    - title: Swagger Editor
+      description: "Edite e publique contratos OpenAPI sem sair do Backstage."
+      url: http://localhost:3000/swagger-editor
+      image: https://static1.smartbear.co/swagger/media/assets/images/swagger_logo.svg
+      tags: ['docs-as-code', 'apis']
+      lifecycle: production
+    - title: Catálogo de Componentes
+      description: "Descubra componentes reutilizáveis e visualize seus metadados."
+      url: http://localhost:3000/catalog
+      image: https://backstage.io/img/backstage-icon-color-on-white.svg
+      tags: ['catalogo', 'componentes']
+      lifecycle: production
+
 # Reference documentation http://backstage.io/docs/features/techdocs/configuration
 # Note: After experimenting with basic setup, use CI/CD to generate docs
 # and an external cloud storage when deploying TechDocs for production use-case.

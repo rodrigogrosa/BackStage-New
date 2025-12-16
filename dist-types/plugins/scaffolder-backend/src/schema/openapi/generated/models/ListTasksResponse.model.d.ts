@@ -1,0 +1,9 @@
+import { SerializedTask } from '../models/SerializedTask.model';
+/**
+ * The response shape for the `listTasks` call to the `scaffolder-backend`
+ * @public
+ */
+export interface ListTasksResponse {
+    tasks: Array<SerializedTask>;
+    totalTasks?: number;
+}

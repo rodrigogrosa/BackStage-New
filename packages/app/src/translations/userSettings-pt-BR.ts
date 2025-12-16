@@ -20,11 +20,6 @@ const ptBR = createTranslationMessages({
   ref: userSettingsTranslationRef,
   full: true,
   messages: {
-    languageToggle: {
-      title: 'Idioma',
-      description: 'Altere o idioma',
-      select: 'Selecione o idioma {{language}}',
-    },
     themeToggle: {
       title: 'Tema',
       description: 'Altere o modo de tema',

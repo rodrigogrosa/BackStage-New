@@ -1,0 +1,1 @@
+export { catalogModuleIncrementalIngestionEntityProvider as default, incrementalIngestionProvidersExtensionPoint, type IncrementalIngestionProviderExtensionPoint, } from './catalogModuleIncrementalIngestionEntityProvider';
